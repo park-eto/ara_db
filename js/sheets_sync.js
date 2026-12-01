@@ -1,16 +1,16 @@
 /**
  * Ara DB VER 3.0 — Live Google Master Sheet Synchronizer (js/sheets_sync.js)
- * Default Master Sheet V3 ID: 1Ln2YWMLTQV9BzcqfDG8ni_5a9v5Nhi7u
- * Supports all 8 data tabs: [아이템, 영웅, 지원용병, 타워, 탈것, 펫, 야영지, 유물_룬_스킨]
+ * Default Master Sheet V3 ID: 1qGc4_rAC7A5betQxIlGSybKug4PRZP7yCpx0ur-VHio
+ * Supports all 8 data tabs + 패치노트: [아이템, 영웅, 지원용병, 타워, 탈것, 펫, 야영지, 유물_룬_스킨, 패치노트]
  * Works on both HTTP(S) (via fetch CSV) and file:// protocol (via gviz JSONP fallback).
  */
 (function (global) {
   'use strict';
 
-  const DEFAULT_SHEET_ID = '1Ln2YWMLTQV9BzcqfDG8ni_5a9v5Nhi7u';
-  const STORAGE_SHEET_ID_KEY = 'ara_db_v3_custom_sheet_id_v2';
-  const STORAGE_CACHE_KEY = 'ara_db_v3_live_overrides_v2';
-  const STORAGE_TIME_KEY = 'ara_db_v3_live_timestamp_v2';
+  const DEFAULT_SHEET_ID = '1qGc4_rAC7A5betQxIlGSybKug4PRZP7yCpx0ur-VHio';
+  const STORAGE_SHEET_ID_KEY = 'ara_db_v3_custom_sheet_id_v3';
+  const STORAGE_CACHE_KEY = 'ara_db_v3_live_overrides_v3';
+  const STORAGE_TIME_KEY = 'ara_db_v3_live_timestamp_v3';
 
   function extractSheetId(input) {
     const raw = String(input || '').trim();
