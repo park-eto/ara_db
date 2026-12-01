@@ -53,8 +53,8 @@
     hero: {
       label: '영웅·용병',
       tabs: [
-        { tab: 'heroes', label: '🦸 영웅·스킨 (35·74)', icon: CATEGORY_ICONS.heroes },
-        { tab: 'mercenaries', label: '🛡️ 지원용병 (35)', icon: CATEGORY_ICONS.mercenaries },
+        { tab: 'heroes', label: '🦸 영웅·스킨 (36·89)', icon: CATEGORY_ICONS.heroes },
+        { tab: 'mercenaries', label: '🛡️ 지원용병 (36)', icon: CATEGORY_ICONS.mercenaries },
       ],
     },
     tower: {
@@ -481,20 +481,20 @@
     } else if (tab === 'heroes') {
       const f = STATE.filters.heroes;
       html += buildFilterRow('화면보기', 'subView', f.subView, [
-        ['heroes', '영웅 도감 (35종)', 'assets/icons/Reward2/Icon_Hero_001.webp'],
-        ['skins', '영웅 스킨 도감 (74종)', 'assets/icon_skin.png'],
+        ['heroes', '영웅 도감 (36종)', 'assets/icons/Reward2/Icon_Hero_001.webp'],
+        ['skins', '영웅 스킨 도감 (89종)', 'assets/icon_skin.png'],
       ]);
       if (f.subView === 'skins') {
         html += buildFilterRow('획득 구분', 'skinType', f.skinType, [
-          ['all', '전체 (74종)'],
+          ['all', '전체 (89종)'],
           ['시즌/이벤트 한정', '시즌/이벤트 한정 (39)'],
-          ['일반/이벤트', '일반/이벤트 (16)'],
-          ['패스/패키지 한정', '패스/패키지 한정 (11)'],
+          ['일반/이벤트', '일반/이벤트 (30)'],
+          ['패스/패키지 한정', '패스/패키지 한정 (12)'],
           ['특별 한정', '특별 한정 (8)'],
         ]);
       } else {
         html += buildFilterRow('등급', 'grade', f.grade, [
-          ['all', '전체 (35)'],
+          ['all', '전체 (36)'],
           ['전설', '전설'],
           ['희귀', '희귀'],
           ['일반', '일반'],
@@ -651,7 +651,7 @@
           ['201_400', '201 ~ 400 스테이지'],
           ['401_600', '401 ~ 600 스테이지'],
           ['601_800', '601 ~ 800 스테이지'],
-          ['801_1010', '801 ~ 1,010 스테이지'],
+          ['801_1020', '801 ~ 1,020 스테이지'],
           ['curses', '☠️ 스테이지 저주 카드(18종) · 저주 타워(5종) 도감'],
         ]);
       } else if (f.subView === 'dungeon') {
@@ -2703,13 +2703,13 @@
         s.rewards.some(r => r.toLowerCase().includes(q))
       );
     } else if (rangeMode === 'milestone') {
-      filteredStages = stages.filter(s => s.no === 1 || s.no === 5 || s.no % 10 === 0 || s.no === 1010);
+      filteredStages = stages.filter(s => s.no === 1 || s.no === 5 || s.no % 10 === 0 || s.no === 1020);
     } else {
       const [sMin, sMax] = rangeMode.split('_').map(Number);
       filteredStages = stages.filter(s => s.no >= sMin && s.no <= sMax);
     }
 
-    const selNo = Math.min(1010, Math.max(1, parseInt(STATE.filters.stages.selectedStage || 100, 10)));
+    const selNo = Math.min(1020, Math.max(1, parseInt(STATE.filters.stages.selectedStage || 100, 10)));
     const curStage = stages.find(s => s.no === selNo) || stages[0] || {};
     const gradeLabels = ['일반', '레어', '유니크', '엘리트', '미스테리', '에픽', '전설', '신'];
 
@@ -2720,9 +2720,9 @@
       <div style="display:flex;flex-direction:column;gap:18px;">
         <div class="modal-section">
           <div class="modal-sec-title" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-            <span>🗺️ 메인 스테이지(1 ~ 1,010) 상세 밸런스 · 드랍 확률 · 저주 조회기</span>
+            <span>🗺️ 메인 스테이지(1 ~ 1,020) 상세 밸런스 · 드랍 확률 · 저주 조회기</span>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              ${[1, 50, 100, 200, 300, 500, 700, 900, 1010].map(n => `
+              ${[1, 50, 100, 200, 300, 500, 700, 900, 1020].map(n => `
                 <button type="button" class="filter-chip ${selNo === n ? 'active' : ''}" data-jump-stage="${n}" style="padding:3px 9px;font-size:11.5px;">${n}스테이지</button>
               `).join('')}
             </div>
@@ -2730,12 +2730,12 @@
 
           <div class="calc-grid" style="align-items:center;margin-bottom:14px;">
             <div class="calc-field">
-              <label>스테이지 번호 입력 (1 ~ 1,010)</label>
-              <input type="number" id="stageNumInput" class="ctrl-input" value="${curStage.no}" min="1" max="1010" />
+              <label>스테이지 번호 입력 (1 ~ 1,020)</label>
+              <input type="number" id="stageNumInput" class="ctrl-input" value="${curStage.no}" min="1" max="1020" />
             </div>
             <div class="calc-field" style="grid-column:span 3;">
               <label>스테이지 슬라이더 (좌우로 드래그하여 비교)</label>
-              <input type="range" id="stageRangeSlider" min="1" max="1010" value="${curStage.no}" style="width:100%;accent-color:var(--accent-teal);cursor:pointer;" />
+              <input type="range" id="stageRangeSlider" min="1" max="1020" value="${curStage.no}" style="width:100%;accent-color:var(--accent-teal);cursor:pointer;" />
             </div>
           </div>
 
@@ -2842,7 +2842,7 @@
     `;
 
     const setStageNo = (newNo) => {
-      const clamped = Math.min(1010, Math.max(1, parseInt(newNo || 1, 10)));
+      const clamped = Math.min(1020, Math.max(1, parseInt(newNo || 1, 10)));
       STATE.filters.stages.selectedStage = clamped;
       renderMainStageExplorer();
     };
