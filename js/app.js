@@ -101,7 +101,7 @@
       mercenaries: { recommend: 'all', grade: 'all' },
       towers: { grade: 'all', deck: 'all', size: 'all' },
       farming: { dungeon: 'medusa', campBoost: 'boosted', dropsPerRun: 12 },
-      mounts: { pool: 'all', subView: 'list' },
+      mounts: { pool: 'all', subView: 'list', slotFilter: 'all' },
       pets: { grade: 'all', subView: 'list' },
       camp: { type: 'all', level: 'all', subView: 'list' },
       relics: { subType: 'relic' },
@@ -561,9 +561,9 @@
       ]);
     } else if (tab === 'mounts') {
       const f = STATE.filters.mounts;
-      // Note: Mount sub-option probabilities removed per user request
       html += buildFilterRow('화면보기', 'subView', f.subView, [
         ['list', '탈것 도감 (57종)', CATEGORY_ICONS.mounts],
+        ['subOptions', '🎲 탈것 부가옵션 (30종)'],
         ['upgrade', '⬆️ 탈것 강화 단계별 사료 표'],
       ]);
       if (f.subView === 'list') {
@@ -571,6 +571,11 @@
           ['all', '전체 (57종)'],
           ['일반 합성', '일반 합성 (1~29번 · 29종)'],
           ['고급 합성', '고급 합성 (30~57번 · 28종)'],
+        ]);
+      } else if (f.subView === 'subOptions') {
+        html += buildFilterRow('옵션 구분', 'slotFilter', f.slotFilter || 'all', [
+          ['all', '전체 옵션 (30종)'],
+          ['slot4only', '⭐ 4번 슬롯 전용 특수 (6종)'],
         ]);
       }
     } else if (tab === 'pets') {
@@ -916,6 +921,10 @@
     }
 
     // Handle specialized reference sub-views
+    if (tab === 'mounts' && STATE.filters.mounts.subView === 'subOptions') {
+      renderMountSubOptionsStage();
+      return;
+    }
     if (tab === 'mounts' && STATE.filters.mounts.subView === 'upgrade') {
       renderMountUpgradeStage();
       return;
@@ -2248,6 +2257,75 @@
   // =========================================================================
   // Reference Sub-Views (Mount Upgrade, Pet Guide, Camp Common, Growth)
   // =========================================================================
+  function renderMountSubOptionsStage() {
+    const allOpts = (DB.mounts && DB.mounts.subOptions) || [];
+    const sf = STATE.filters.mounts.slotFilter || 'all';
+    const q = STATE.query.trim().toLowerCase();
+
+    const filtered = allOpts.filter(o => {
+      if (sf === 'slot4only' && !o.slot4Only) return false;
+      if (['1', '2', '3', '4'].includes(sf) && !(o.slots || []).includes(Number(sf))) return false;
+      if (q && !String(o.name || '').toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    els.resultsCountBadge.textContent = `${filtered.length}종`;
+    els.activeFilterSummary.textContent = sf === 'slot4only'
+      ? '4번 슬롯에서만 등장하는 특수 옵션 6종'
+      : '엘리트 이상 4슬롯 전체 개방 · 단계별 수치 정리';
+
+    const fmtVal = (v, unit) => {
+      if (v === undefined || v === null || v === '') return '-';
+      if (unit === '배') return `1+${v}배`;
+      return `${v}${unit}`;
+    };
+
+    els.contentStage.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="modal-section">
+          <h3 class="modal-sec-title">🐴 탈것 등급별 부가옵션 슬롯 개방 안내</h3>
+          <div style="padding:12px 14px;border-radius:12px;background:var(--bg-elevated);border:1px solid var(--border-subtle);font-size:12.5px;line-height:1.65;">
+            <div>• <strong>개방 슬롯 수</strong>: 일반 <strong>1칸</strong> / 레어 <strong>2칸</strong> / 유니크 <strong>3칸</strong> / <strong style="color:var(--accent-amber);">엘리트 ~ 신 등급 4칸 전체 개방</strong></div>
+            <div style="color:var(--text-muted);margin-top:3px;">※ 타워 사거리 · 영웅 3연타 · 투사체 증가 · 푸른 다이아 획득량 등 특수 6종은 <strong>4번 슬롯 전용</strong>입니다.</div>
+          </div>
+        </div>
+
+        <div class="modal-section">
+          <h3 class="modal-sec-title">🎲 탈것 부가옵션 목록 (${filtered.length}종)</h3>
+          <div class="table-wrap">
+            <table class="db-table">
+              <thead>
+                <tr>
+                  <th>옵션명</th>
+                  <th style="width:75px;text-align:center;">최대</th>
+                  <th>1단계 ~ 5단계 수치</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${filtered.map(o => {
+                  const valsHtml = (o.values || []).map((v, i) => {
+                    const isMax = i === (o.values.length - 1);
+                    return `<span class="badge ${isMax ? 'badge-tier-0' : ''}" style="margin:1px 2px;">${i + 1}단계: ${escapeHtml(fmtVal(v, o.unit))}</span>`;
+                  }).join(' ');
+                  return `
+                    <tr>
+                      <td>
+                        <strong>${escapeHtml(o.name)}</strong>
+                        ${o.slot4Only ? '<span class="badge badge-awk" style="margin-left:6px;">4번 전용</span>' : ''}
+                      </td>
+                      <td style="text-align:center;"><span class="badge badge-level">${o.maxLv}단계</span></td>
+                      <td>${valsHtml}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderMountUpgradeStage() {
     const up = (DB.mounts && DB.mounts.upgradeTable) || [];
     els.resultsCountBadge.textContent = `${up.length}단계`;
@@ -3543,10 +3621,35 @@
     return DEFAULT_PATCH_NOTES;
   }
 
+  function parsePatchVersionNums(verStr) {
+    const m = String(verStr || '').match(/(\d+(?:\.\d+)+)/);
+    if (!m) return null;
+    return m[1].split('.').map(n => parseInt(n, 10) || 0);
+  }
+
+  function comparePatchGroupsDesc(a, b) {
+    const va = parsePatchVersionNums(a.version);
+    const vb = parsePatchVersionNums(b.version);
+    if (va && vb) {
+      const len = Math.max(va.length, vb.length);
+      for (let i = 0; i < len; i++) {
+        const diff = (vb[i] || 0) - (va[i] || 0);
+        if (diff !== 0) return diff;
+      }
+    } else if (va || vb) {
+      return vb ? 1 : -1;
+    }
+    const da = String(a.date || '').replace(/[^0-9]/g, '');
+    const db = String(b.date || '').replace(/[^0-9]/g, '');
+    if (da !== db) return db.localeCompare(da);
+    return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0);
+  }
+
   function getPatchSignature(notes) {
     if (!notes || !notes.length) return '';
-    const first = notes[0];
-    return `${first.version || ''}|${first.date || ''}|${first.title || ''}|${notes.length}`;
+    const sorted = [...notes].sort(comparePatchGroupsDesc);
+    const latest = sorted[0];
+    return `${latest.version || ''}|${latest.date || ''}|${latest.title || ''}|${notes.length}`;
   }
 
   function updatePatchNewBadge() {
@@ -3723,8 +3826,8 @@
     });
 
     const groups = Array.from(groupMap.values());
-    // Sort pinned groups first while keeping sheet order
-    groups.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+    // 최신 버전(v3.5.8 등)이 항상 최상단(LATEST)에 오도록 버전 → 날짜 내림차순 정렬
+    groups.sort(comparePatchGroupsDesc);
 
     let bodyHtml = `
       <div class="patch-timeline-wrap">
