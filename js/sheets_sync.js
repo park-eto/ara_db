@@ -226,6 +226,15 @@
     if (!rows || rows.length < 2) return [];
     const hMap = buildHeaderMap(rows[0]);
     const hasCommentCol = hasHeader(hMap, ['코멘트', '한줄평', '비고', '설명/코멘트']);
+    const awkGradeAliases = {
+      '0': ['0각등급', '0성등급', '0각성등급', '등급(0각)', '등급(0성)'],
+      '1': ['1각등급', '1성등급', '1각성등급', '등급(1각)', '등급(1성)'],
+      '2': ['2각등급', '2성등급', '2각성등급', '등급(2각)', '등급(2성)'],
+      '3': ['3각등급', '3성등급', '3각성등급', '등급(3각)', '등급(3성)'],
+      '4': ['4각등급', '4성등급', '4각성등급', '등급(4각)', '등급(4성)'],
+      '5': ['5각등급', '5성등급', '5각성등급', '등급(5각)', '등급(5성)'],
+    };
+    const presentAwkGradeLvs = Object.keys(awkGradeAliases).filter(lv => hasHeader(hMap, awkGradeAliases[lv]));
     const list = [];
     const searchHelper = global.AraSearchV3 || global.AraSearchV2;
 
@@ -258,6 +267,14 @@
       const typeName = getCell(r, hMap, ['분류']);
       const level = getCell(r, hMap, ['해금레벨', '레벨']);
 
+      let awkGrades = null;
+      if (presentAwkGradeLvs.length > 0) {
+        awkGrades = {};
+        for (const lv of presentAwkGradeLvs) {
+          awkGrades[lv] = getCell(r, hMap, awkGradeAliases[lv]);
+        }
+      }
+
       list.push({
         officialId: officialId ? String(Math.trunc(Number(officialId)) || officialId) : '',
         name,
@@ -265,6 +282,7 @@
         subType,
         tier,
         grade,
+        awkGrades,
         usage,
         tags: tagsRaw ? tagsRaw.split(/[,]+/).map(s => s.trim()).filter(Boolean) : null,
         drops: dropsRaw ? dropsRaw.split(/[,]+/).map(s => s.trim()).filter(Boolean) : null,
@@ -308,6 +326,17 @@
       let changed = false;
       if (ov.tier && 'tier' in item) { item.tier = ov.tier; changed = true; }
       if (ov.grade && ('cat' in item || 'dropRaw' in item || 'grade' in item)) { item.grade = ov.grade; changed = true; }
+      if (ov.awkGrades && 'awakening' in item) {
+        if (!item.awkGrades) item.awkGrades = {};
+        for (const [lv, val] of Object.entries(ov.awkGrades)) {
+          if (val) {
+            item.awkGrades[lv] = val;
+          } else {
+            delete item.awkGrades[lv];
+          }
+        }
+        changed = true;
+      }
       if (ov.usage && 'usage' in item) {
         item.usage = ov.usage;
         changed = true;

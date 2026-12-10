@@ -285,8 +285,16 @@
     return '';
   }
 
+  function getItemGradeForAwk(item, awkLv) {
+    if (!item) return '';
+    const lv = String(awkLv !== undefined && awkLv !== null ? awkLv : STATE.globalAwk);
+    const specific = (item.awkGrades && item.awkGrades[lv]) || (item.awakening && item.awakening[lv] && item.awakening[lv].grade);
+    return String(specific || item.grade || '').trim();
+  }
+
   function tierRankScore(item) {
-    const t = String(item.tier || item.grade || item.recommend || item.heroDeckRec || '').trim().toUpperCase();
+    const rawGrade = (item && 'awakening' in item) ? getItemGradeForAwk(item, STATE.globalAwk) : item.grade;
+    const t = String(item.tier || rawGrade || item.recommend || item.heroDeckRec || '').trim().toUpperCase();
     if (!t) return 99;
     if (t === 'SSS') return 1;
     if (t === 'SSS-') return 2;
@@ -750,7 +758,7 @@
         if (f.cat !== 'all' && it.cat !== f.cat) return false;
         if (f.range !== 'all' && it.range !== f.range) return false;
         if (f.grade !== 'all') {
-          const g = String(it.grade || '').trim().toUpperCase();
+          const g = String(getItemGradeForAwk(it) || '').trim().toUpperCase();
           if (!g.startsWith(f.grade)) return false;
         }
         if (f.usage !== 'all') {
@@ -1525,6 +1533,7 @@
     const awkLv = STATE.globalAwk;
     const awkObj = (it.awakening && it.awakening[awkLv]) || { lines: it.abilities || [] };
     const lines = awkObj.lines && awkObj.lines.length ? awkObj.lines : (it.abilities || []);
+    const curGrade = getItemGradeForAwk(it, awkLv);
     const usageStr = Array.isArray(it.usage) && it.usage.length ? it.usage.join('/') : String(it.usage || '');
     const tags = it.tags || [];
     const dropsArr = (it.drops && it.drops.length) ? it.drops : (it.officialStages || []);
@@ -1546,7 +1555,7 @@
               ${it.rangeVal !== null && it.rangeVal !== undefined
                 ? `<span class="badge badge-rare" title="${escapeHtml(it.attackType || '')}">사거리 ${it.rangeVal}</span>`
                 : (it.range ? `<span class="badge">${escapeHtml(it.range)}</span>` : '')}
-              ${it.grade ? `<span class="badge ${tierBadgeClass(it.grade)}">등급 ${escapeHtml(it.grade)}</span>` : ''}
+              ${curGrade ? `<span class="badge ${tierBadgeClass(curGrade)}">등급 ${escapeHtml(curGrade)}</span>` : ''}
               ${usageStr ? `<span class="badge ${tierBadgeClass(usageStr)}">사용 ${escapeHtml(usageStr)}</span>` : ''}
               ${awkLv !== '0' ? `<span class="badge badge-awk">★${awkLv}성 기준</span>` : ''}
             </div>
@@ -1849,13 +1858,14 @@
           <th>고유 능력 (${awkLv === '0' ? '0각성 기본' : `★${awkLv}각성`})</th>
           <th>주요 옵션</th>
           <th style="text-align:center;">사용여부</th>
-          <th style="text-align:center;">등급</th>
+          <th style="text-align:center;">등급${awkLv !== '0' ? ` (★${awkLv})` : ''}</th>
           <th>${COMMENT_TH_HTML}</th>
           <th>드랍</th>
         </tr>
       `;
       rowsHtml = entries.map(it => {
         const lines = (it.awakening && it.awakening[awkLv]?.lines) || it.abilities || [];
+        const curGrade = getItemGradeForAwk(it, awkLv);
         const usageStr = Array.isArray(it.usage) && it.usage.length ? it.usage.join('/') : (it.usage || '-');
         const tags = it.tags || [];
         const rangeBadge = (it.rangeVal !== null && it.rangeVal !== undefined)
@@ -1889,7 +1899,7 @@
               <span class="badge ${tierBadgeClass(usageStr)}">${escapeHtml(usageStr)}</span>
             </td>
             <td style="text-align:center;">
-              ${it.grade ? `<span class="badge ${tierBadgeClass(it.grade)}">${escapeHtml(it.grade)}</span>` : '-'}
+              ${curGrade ? `<span class="badge ${tierBadgeClass(curGrade)}">${escapeHtml(curGrade)}</span>` : '-'}
             </td>
             <td style="max-width:240px;">
               ${renderInlineComment(it.comment)}
@@ -3157,7 +3167,10 @@
               ? `<span class="badge badge-rare" title="${escapeHtml(entry.attackType || '')}">사거리 ${entry.rangeVal} (${escapeHtml(entry.range || '')})</span>`
               : (entry.range ? `<span class="badge">${escapeHtml(entry.range)}</span>` : '')}
             ${entry.attackType ? `<span class="badge">${escapeHtml(entry.attackType)}</span>` : ''}
-            ${entry.grade ? `<span class="badge ${tierBadgeClass(entry.grade)}">${escapeHtml(entry.grade)}</span>` : ''}
+            ${(() => {
+              const dispGrade = tab === 'items' ? getItemGradeForAwk(entry, STATE.globalAwk) : entry.grade;
+              return dispGrade ? `<span class="badge ${tierBadgeClass(dispGrade)}">${escapeHtml(dispGrade)}</span>` : '';
+            })()}
             ${entry.tier ? `<span class="badge ${tierBadgeClass(entry.tier)}">${escapeHtml(entry.tier)}</span>` : ''}
             ${entry.recommend ? `<span class="badge ${tierBadgeClass(entry.recommend)}">추천 ${escapeHtml(entry.recommend)}</span>` : ''}
             ${entry.heroName ? `<span class="badge badge-level">${escapeHtml(entry.heroName)} 전용</span>` : ''}
@@ -3183,13 +3196,15 @@
           </div>
           <div class="table-wrap">
             <table class="db-table" style="min-width:100%;">
-              <thead><tr><th style="width:85px;">각성 단계</th><th>주옵션 배율</th><th>적용 효과</th></tr></thead>
+              <thead><tr><th style="width:85px;">각성 단계</th><th style="width:72px;text-align:center;">등급</th><th style="width:95px;">주옵션 배율</th><th>적용 효과</th></tr></thead>
               <tbody>
                 ${awkLevels.map(lv => {
                   const lines = entry.awakening?.[String(lv)]?.lines || entry.abilities || [];
+                  const lvGrade = getItemGradeForAwk(entry, lv);
                   return `
                     <tr>
                       <td><span class="badge ${lv === 5 ? 'badge-awk' : ''}">★${lv}성</span></td>
+                      <td style="text-align:center;">${lvGrade ? `<span class="badge ${tierBadgeClass(lvGrade)}">${escapeHtml(lvGrade)}</span>` : '<span style="color:var(--text-muted);">-</span>'}</td>
                       <td><strong>+${AWK_MAIN_BONUS[lv]}%</strong></td>
                       <td>${lines.map(l => `<div>• ${escapeHtml(l)}</div>`).join('')}</td>
                     </tr>
